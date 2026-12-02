@@ -6,6 +6,7 @@ dist/
 build/
 .env
 .venv/
+.venv-smoke/
 venv/
 .DS_Store
 .idea/

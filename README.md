@@ -40,6 +40,7 @@ cd Sage-SQL
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env   # fill in API keys
+# Optional (Spider EX tokenizer): python -c "import nltk; nltk.download('punkt'); nltk.download('punkt_tab')"
 ```
 
 Prepare benchmarks per [`benchmark/README.md`](benchmark/README.md), then (optionally) run metadata enhancement:
