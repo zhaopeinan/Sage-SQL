@@ -6,8 +6,8 @@
 |------|------|
 | 节点名称 | `sql_generator` |
 | 是否调用LLM | ✅ 是（DeepSeek-V3.1, T=0） |
-| 代码位置 | `SlideSQL/agents/sql_generator.py` |
-| Prompt位置 | `SlideSQL/prompts/loader.py` → 根据 `dataset_key` 选择 |
+| 代码位置 | `sage_sql/agents/sql_generator.py` |
+| Prompt位置 | `sage_sql/prompts/loader.py` → 根据 `dataset_key` 选择 |
 | 输入 | `question`, `evidence`, `relevant_schema`, `raw_schema`, `disambiguation_hints`, `execution_error`, `sql_query`, `dataset_key` |
 | 输出 | `sql_query`, `execution_error`（清空）, `llm_io_records` |
 

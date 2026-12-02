@@ -1,8 +1,8 @@
-# SlideSQL Pipeline 总览
+# Sage-SQL Pipeline 总览
 
 ## 1. 系统简介
 
-SlideSQL 是一个基于 LangGraph 的 NL2SQL（自然语言转SQL）系统，同时支持 BIRD 和 Spider 两个 benchmark。系统将自然语言问题转化为可执行的 SQLite SQL 查询，并通过执行结果与金标SQL的对比来评估准确率（EX Accuracy）。
+Sage-SQL 是一个基于 LangGraph 的 NL2SQL（自然语言转SQL）系统，同时支持 BIRD 和 Spider 两个 benchmark。系统将自然语言问题转化为可执行的 SQLite SQL 查询，并通过执行结果与金标SQL的对比来评估准确率（EX Accuracy）。
 
 **核心设计理念**：
 - **多智能体协作**：将 NL2SQL 任务拆分为多个专业化的智能体节点，每个节点负责一个子任务
@@ -114,17 +114,17 @@ class AgentState(TypedDict, total=False):
 ### 5.1 Prompt 加载器
 
 ```python
-from SlideSQL.prompts.loader import get_prompt, is_spider_dataset
+from sage_sql.prompts.loader import get_prompt, is_spider_dataset
 
 # 根据 dataset_key 自动选择对应的 prompt 模板
 prompt = get_prompt("sql_generation", dataset_key)
-# bird_dev → SlideSQL/prompts/sql_generation.py
-# spider_dev → SlideSQL/prompts/spider/sql_generation.py
+# bird_dev → sage_sql/prompts/sql_generation.py
+# spider_dev → sage_sql/prompts/spider/sql_generation.py
 ```
 
 **目录结构**：
 ```
-SlideSQL/prompts/
+sage_sql/prompts/
 ├── loader.py                    ← 统一加载入口
 ├── sql_generation.py            ← BIRD 默认 prompt
 ├── schema_retrieval.py          ← BIRD 默认 prompt
@@ -202,7 +202,7 @@ benchmark/dev/
 └── spider_test/
     └── ...
 
-SlideSQL/LLM_IO/
+sage_sql/LLM_IO/
 ├── bird_dev_*.jsonl              ← BIRD LLM调用日志
 └── spider_dev_*.jsonl            ← Spider LLM调用日志
 ```

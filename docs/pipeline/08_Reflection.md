@@ -6,8 +6,8 @@
 |------|------|
 | 节点名称 | `reflection` |
 | 是否调用LLM | ✅ 是（DeepSeek-V3.1, T=0） |
-| 代码位置 | `SlideSQL/agents/reflection.py` |
-| Prompt位置 | `SlideSQL/prompts/loader.py` → 根据 `dataset_key` 选择 |
+| 代码位置 | `sage_sql/agents/reflection.py` |
+| Prompt位置 | `sage_sql/prompts/loader.py` → 根据 `dataset_key` 选择 |
 | 输入 | `question`, `evidence`, `db_id`, `dataset_key`, `sql_query`, `gold_query`, `ex_score`, `llm_io_records` |
 | 输出 | `reflection`, `llm_io_records` |
 

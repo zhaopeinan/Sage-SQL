@@ -9,22 +9,22 @@ Official code for Sage-SQL — a *single-candidate* Text-to-SQL framework that r
 
 Under the same model configuration (DeepSeek-V3.1, \(N=1\)), Sage-SQL reports **66.2%** on BIRD Dev, **83.95%** on Spider Dev, and **58.82%** on KaggleDBQA.
 
-> Python package name remains `SlideSQL` (historical). The public project name matching the paper is **Sage-SQL**.
+> Import as `sage_sql` (Python package); project / paper name is **Sage-SQL**.
 
 ## Repository Map ↔ Paper
 
 | Paper section | Code |
 |---|---|
-| §3.2 Framework (8-node LangGraph DAG) | `SlideSQL/graph.py`, `SlideSQL/agents/` |
-| §3.3 Metadata enhancement (9 steps) | `SlideSQL/metadata_enhance*` |
-| §3.4–3.5 Schema retriever + sliding window | `SlideSQL/agents/schema_retriever.py` |
-| §3.6 Column disambiguator | `SlideSQL/agents/column_disambiguator.py` |
-| §3.7 SQL generator | `SlideSQL/agents/sql_generator.py` |
-| §3.8 SQL postprocessor | `SlideSQL/agents/sql_postprocessor.py` |
+| §3.2 Framework (8-node LangGraph DAG) | `sage_sql/graph.py`, `sage_sql/agents/` |
+| §3.3 Metadata enhancement (9 steps) | `sage_sql/metadata_enhance*` |
+| §3.4–3.5 Schema retriever + sliding window | `sage_sql/agents/schema_retriever.py` |
+| §3.6 Column disambiguator | `sage_sql/agents/column_disambiguator.py` |
+| §3.7 SQL generator | `sage_sql/agents/sql_generator.py` |
+| §3.8 SQL postprocessor | `sage_sql/agents/sql_postprocessor.py` |
 | §3.9 Self-repair | revision edge in `graph.py` + generator revision mode |
-| §3.10 Prompt evolution | `SlideSQL/evolution/run.py` |
+| §3.10 Prompt evolution | `sage_sql/evolution/run.py` |
 | §3.11 Aux nodes | `column_order_checker`, `ex_evaluator`, `reflection` |
-| Evolved / seed / manual prompts | `SlideSQL/evolution/prompts_{evolved,seed,manual}/` |
+| Evolved / seed / manual prompts | `sage_sql/evolution/prompts_{evolved,seed,manual}/` |
 
 Detailed node docs: [`docs/pipeline/`](docs/pipeline/).
 
@@ -61,8 +61,8 @@ Prompt bundles:
 ## Prompt Evolution
 
 ```bash
-python -m SlideSQL.evolution.run \
-  --prompts-dir SlideSQL/evolution/prompts_seed \
+python -m sage_sql.evolution.run \
+  --prompts-dir sage_sql/evolution/prompts_seed \
   --dataset bird_dev \
   --limit 200 \
   --max-iterations 10 \
@@ -89,4 +89,4 @@ Requires a separate evolution LLM via `EVO_LLM_*` in `.env`. The pipeline topolo
 
 ## License
 
-MIT. `SlideSQL/agents/spider_process_sql.py` is adapted from the Spider official evaluation suite; retain their attribution if you redistribute that file.
+MIT. `sage_sql/agents/spider_process_sql.py` is adapted from the Spider official evaluation suite; retain their attribution if you redistribute that file.

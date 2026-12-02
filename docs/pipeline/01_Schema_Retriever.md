@@ -6,8 +6,8 @@
 |------|------|
 | 节点名称 | `schema_retriever` |
 | 是否调用LLM | ✅ 是（DeepSeek-V3.1, T=0） |
-| 代码位置 | `SlideSQL/agents/schema_retriever.py` |
-| Prompt位置 | `SlideSQL/prompts/loader.py` → 根据 `dataset_key` 选择 |
+| 代码位置 | `sage_sql/agents/schema_retriever.py` |
+| Prompt位置 | `sage_sql/prompts/loader.py` → 根据 `dataset_key` 选择 |
 | 输入 | `question`, `evidence`, `db_id`, `dataset_key` |
 | 输出 | `relevant_schema`, `raw_schema`, `llm_io_records` |
 

@@ -55,7 +55,7 @@ Conditional edges: execution error → generator revision (≤3); EX=0 → refle
 
 ## Prompt Evolution (§3.10)
 
-`SlideSQL/evolution/run.py` implements:
+`sage_sql/evolution/run.py` implements:
 
 1. **Evaluate** — full pipeline on a nested prefix (`run_evaluation`)
 2. **Analyze** — classify failures + batched evolution-LLM root-cause analysis

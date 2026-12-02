@@ -9,8 +9,8 @@ import logging
 import os
 import time
 
-from SlideSQL.agents.schema_loader import load_raw_schema
-from SlideSQL.graph import build_graph
+from sage_sql.agents.schema_loader import load_raw_schema
+from sage_sql.graph import build_graph
 
 logging.basicConfig(
     level=logging.INFO,
@@ -19,7 +19,7 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 BENCHMARK_DEV_DIR = os.getenv(
-    "SLIDESQL_BENCHMARK_DIR",
+    "SAGE_SQL_BENCHMARK_DIR",
     str(REPO / "benchmark" / "dev"),
 )
 BENCHMARK_DEV_DIR = os.path.abspath(BENCHMARK_DEV_DIR)
@@ -52,7 +52,7 @@ def run_single(graph, item: dict, schema_cache: dict[str, dict]) -> dict:
 
 
 def main():
-    parser = argparse.ArgumentParser(description="SlideSQL - NL2SQL Schema Retrieval Runner")
+    parser = argparse.ArgumentParser(description="sage_sql - NL2SQL Schema Retrieval Runner")
     parser.add_argument(
         "--dataset",
         type=str,

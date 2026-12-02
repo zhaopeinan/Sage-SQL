@@ -19,14 +19,14 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
 
-from SlideSQL.config.settings import set_runtime_model  # noqa: E402
-from SlideSQL.evolution.run import run_evaluation  # noqa: E402
-from SlideSQL.prompts.loader import set_evolution_prompts_dir  # noqa: E402
+from sage_sql.config.settings import set_runtime_model  # noqa: E402
+from sage_sql.evolution.run import run_evaluation  # noqa: E402
+from sage_sql.prompts.loader import set_evolution_prompts_dir  # noqa: E402
 
 PROMPT_BUNDLES = {
-    "seed": REPO / "SlideSQL" / "evolution" / "prompts_seed",
-    "manual": REPO / "SlideSQL" / "evolution" / "prompts_manual",
-    "evolved": REPO / "SlideSQL" / "evolution" / "prompts_evolved",
+    "seed": REPO / "sage_sql" / "evolution" / "prompts_seed",
+    "manual": REPO / "sage_sql" / "evolution" / "prompts_manual",
+    "evolved": REPO / "sage_sql" / "evolution" / "prompts_evolved",
 }
 
 
@@ -37,9 +37,9 @@ def main() -> None:
     parser.add_argument("--prompts-dir", type=str, default=None, help="Override prompt directory")
     parser.add_argument("--limit", type=int, default=None)
     parser.add_argument("--offset", type=int, default=0)
-    parser.add_argument("--num-threads", type=int, default=int(os.getenv("SLIDESQL_NUM_THREADS", "4")))
+    parser.add_argument("--num-threads", type=int, default=int(os.getenv("SAGE_SQL_NUM_THREADS", "4")))
     parser.add_argument("--output-dir", type=str, default=None)
-    parser.add_argument("--model", type=str, default=os.getenv("SLIDESQL_LLM_MODEL", ""))
+    parser.add_argument("--model", type=str, default=os.getenv("SAGE_SQL_LLM_MODEL", ""))
     args = parser.parse_args()
 
     if args.model:
@@ -71,7 +71,7 @@ def main() -> None:
     summary = {
         "dataset": args.dataset,
         "prompts": str(prompts_dir),
-        "model": args.model or os.getenv("SLIDESQL_LLM_MODEL", ""),
+        "model": args.model or os.getenv("SAGE_SQL_LLM_MODEL", ""),
         "limit": args.limit,
         "offset": args.offset,
         "ex_accuracy": res.get("ex_accuracy"),

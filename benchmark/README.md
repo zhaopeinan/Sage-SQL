@@ -14,7 +14,7 @@ benchmark/dev/
   dev_ddl/<db_id>.json        # written by metadata enhancement
 ```
 
-Env override: `SLIDESQL_BENCHMARK_DIR`
+Env override: `SAGE_SQL_BENCHMARK_DIR`
 
 Official site: https://bird-bench.github.io/
 
@@ -27,7 +27,7 @@ benchmark/spider_data/
   dev_ddl/<db_id>.json        # written by metadata enhancement
 ```
 
-Env override: `SLIDESQL_SPIDER_ROOT`
+Env override: `SAGE_SQL_SPIDER_ROOT`
 
 Official site: https://yale-lily.github.io/spider
 
@@ -40,7 +40,7 @@ benchmark/DBQA/
   DBQA_ddl/<db_id>.json       # written by metadata enhancement
 ```
 
-Env override: `SLIDESQL_DBQA_ROOT`
+Env override: `SAGE_SQL_DBQA_ROOT`
 
 ## Metadata enhancement
 

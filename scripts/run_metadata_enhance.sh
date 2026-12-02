@@ -16,13 +16,13 @@ TARGET="${1:-bird}"
 
 case "$TARGET" in
   bird)
-    PKG=SlideSQL.metadata_enhance
+    PKG=sage_sql.metadata_enhance
     ;;
   spider)
-    PKG=SlideSQL.metadata_enhance_spider1
+    PKG=sage_sql.metadata_enhance_spider1
     ;;
   dbqa)
-    PKG=SlideSQL.metadata_enhance_dbqa
+    PKG=sage_sql.metadata_enhance_dbqa
     ;;
   *)
     echo "Usage: $0 {bird|spider|dbqa}"

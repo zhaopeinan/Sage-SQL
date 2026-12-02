@@ -6,7 +6,7 @@
 |------|------|
 | 节点名称 | `ex_evaluator` |
 | 是否调用LLM | ❌ 否 |
-| 代码位置 | `SlideSQL/agents/ex_evaluator.py` |
+| 代码位置 | `sage_sql/agents/ex_evaluator.py` |
 | 输入 | `sql_query`, `gold_query`, `db_id` |
 | 输出 | `ex_score` |
 

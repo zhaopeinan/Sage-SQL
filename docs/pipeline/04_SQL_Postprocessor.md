@@ -6,7 +6,7 @@
 |------|------|
 | 节点名称 | `sql_postprocessor` |
 | 是否调用LLM | ❌ 否（纯规则驱动） |
-| 代码位置 | `SlideSQL/agents/sql_postprocessor.py` |
+| 代码位置 | `sage_sql/agents/sql_postprocessor.py` |
 | 输入 | `sql_query`, `question`, `relevant_schema`, `execution_error`, `db_id`, `dataset_key` |
 | 输出 | `sql_query`（修正后） |
 

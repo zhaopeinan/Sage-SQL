@@ -6,7 +6,7 @@
 |------|------|
 | 节点名称 | `column_order_checker` |
 | 是否调用LLM | ❌ 否（纯规则驱动） |
-| 代码位置 | `SlideSQL/agents/column_order_checker.py` |
+| 代码位置 | `sage_sql/agents/column_order_checker.py` |
 | 输入 | `sql_query`, `question` |
 | 输出 | `sql_query`（重排后）或空字典 |
 

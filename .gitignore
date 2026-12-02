@@ -24,7 +24,7 @@ benchmark/**/*.db
 
 # Runtime artifacts
 outputs/
-.slide_sql/
+.sage_sql/
 LLM_IO/
 *.log
 *.pid
@@ -32,4 +32,4 @@ LLM_IO/
 *.sqlite-wal
 
 # Evolution checkpoints (can be large)
-SlideSQL/evolution/runs/
+sage_sql/evolution/runs/

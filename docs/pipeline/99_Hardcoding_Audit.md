@@ -1,6 +1,6 @@
-# 硬编码泛化风险审计 — SlideSQL 主流程
+# 硬编码泛化风险审计 — sage_sql 主流程
 
-> 本文档审查 SlideSQL 主流程中所有硬编码逻辑，标注其代码位置、具体解释、代码片段，以及泛化到其他数据集时的影响和改造建议。
+> 本文档审查 sage_sql 主流程中所有硬编码逻辑，标注其代码位置、具体解释、代码片段，以及泛化到其他数据集时的影响和改造建议。
 
 ---
 
@@ -17,7 +17,7 @@
 
 ### 1.1 列名同义词映射 `base_map`（California 学校数据集专属）
 
-**文件**: `SlideSQL/agents/column_disambiguator.py`  
+**文件**: `sage_sql/agents/column_disambiguator.py`  
 **行号**: L279-280
 
 **问题**: `_build_rule_based_hints()` 函数中硬编码了一组列名到基础名的映射，这些映射完全基于 California 学校数据集的列命名习惯（cds→CDSCode, cname→county, dname→district 等）。换到任何其他数据集，这些映射毫无意义，且会导致一致冗余列的合并逻辑失效。
@@ -38,7 +38,7 @@ b_key = base_map.get(b_base, b_base)
 
 ### 1.2 CDSCode/cds 列名硬编码排除
 
-**文件**: `SlideSQL/agents/schema_retriever.py`  
+**文件**: `sage_sql/agents/schema_retriever.py`  
 **行号**: L288
 
 **问题**: `compute_evidence_linking()` 函数中，构建不一致列对集合时硬编码排除了 `.CDSCode` 和 `.cds` 后缀的列。这是因为 California 学校数据集中 CDSCode 是跨表 FK 列，不应参与不一致性判定。但其他数据集的 FK 列名完全不同。
@@ -57,7 +57,7 @@ data_cols = [c for c in item if "." in c and not c.endswith(".CDSCode") and not 
 
 ### 1.3 地理概念映射 `geo_col_map`（California 学校专属）
 
-**文件**: `SlideSQL/agents/schema_retriever.py`  
+**文件**: `sage_sql/agents/schema_retriever.py`  
 **行号**: L295-300
 
 **问题**: `compute_evidence_linking()` 中硬编码了地理概念到列名的映射，如 "district" → ["district", "district name", "dname"]。这些列名完全是 California 学校数据集的命名。
@@ -82,7 +82,7 @@ target_cols = geo_col_map.get(geo_type, [])
 
 ### 1.4 LLM I/O 日志文件名前缀 `bird_dev`
 
-**文件**: `SlideSQL/llm_io.py`  
+**文件**: `sage_sql/llm_io.py`  
 **行号**: L57
 
 **问题**: `make_filename()` 函数中硬编码了 `"bird_dev"` 作为日志文件名前缀，这直接绑定了 BIRD dev 数据集。
@@ -95,7 +95,7 @@ parts = ["bird_dev", ts]
 
 **影响**: 切换到其他数据集（如 Spider、WikiSQL）或 train 集时，日志文件名仍然显示 `bird_dev`，造成混淆。
 
-**改造建议**: 将前缀改为参数或环境变量，如 `os.getenv("SLIDESQL_DATASET_PREFIX", "bird_dev")`，或在 `make_filename()` 中增加 `dataset_name` 参数。
+**改造建议**: 将前缀改为参数或环境变量，如 `os.getenv("SAGE_SQL_DATASET_PREFIX", "bird_dev")`，或在 `make_filename()` 中增加 `dataset_name` 参数。
 
 ---
 
@@ -123,7 +123,7 @@ with open(dataset_path, encoding="utf-8") as f:
 
 ### 1.6 metadata_enhance 流程依赖 BIRD 专属 CSV 描述文件
 
-**文件**: `SlideSQL/metadata_enhance/step5_bird_description.py`  
+**文件**: `sage_sql/metadata_enhance/step5_bird_description.py`  
 **行号**: L1-100（整个文件）
 
 **问题**: Step 5 专门从 BIRD 的 `database_description/` CSV 目录读取列描述，CSV 格式为 `original_column_name, column_name, column_description, data_format, value_description`。这是 BIRD 数据集独有的元数据格式，其他数据集不提供此类文件。
@@ -144,7 +144,7 @@ if not os.path.isdir(desc_dir):
 
 ### 1.7 metadata_enhance Step 1 依赖 BIRD `schema.json` 格式
 
-**文件**: `SlideSQL/metadata_enhance/step1_basic_ddl.py`  
+**文件**: `sage_sql/metadata_enhance/step1_basic_ddl.py`  
 **行号**: L24-25
 
 **问题**: Step 1 从 BIRD 专属的 `schema.json` 读取表名、列名、PK/FK 信息，该 JSON 使用 `table_names_original`、`column_names_original`、`column_types`、`primary_keys`、`foreign_keys` 等 BIRD 专有字段。
@@ -172,7 +172,7 @@ foreign_keys = db_info["foreign_keys"]
 
 ### 2.1 地址列顺序 `ADDRESS_COL_ORDER`（美国地址格式）
 
-**文件**: `SlideSQL/agents/column_order_checker.py`  
+**文件**: `sage_sql/agents/column_order_checker.py`  
 **行号**: L9-18
 
 **问题**: 硬编码了美国地址格式的标准顺序 `["street", "city", "state", "zip"]`，以及对应的列名匹配正则。对于非美国数据集（如中国地址：省/市/区/街道，或日本地址：郵便番号/都道府県/市区町村），此顺序和模式完全不适用。
@@ -198,7 +198,7 @@ ADDRESS_COL_PATTERNS = {
 
 ### 2.2 列名同义词映射 `synonyms`（California 学校专属）
 
-**文件**: `SlideSQL/agents/column_order_checker.py`  
+**文件**: `sage_sql/agents/column_order_checker.py`  
 **行号**: L154-160
 
 **问题**: `_check_question_column_order()` 函数中硬编码了一组列名同义词映射，如 `'school name'` → `['school name', 'name of school', 'names of schools', 'school']`，`'sname'` → `['school name', 'name of school']`。这些完全是 California 学校数据集的列名。
@@ -224,7 +224,7 @@ synonyms = {
 
 ### 2.3 Prompt 中的数据集特定示例
 
-**文件**: `SlideSQL/prompts/column_disambiguation.py`  
+**文件**: `sage_sql/prompts/column_disambiguation.py`  
 **行号**: L20-21, L26
 
 **问题**: 列消歧 prompt 中的示例直接引用了 California 学校数据集的表名和列名（satscores, frpm, schools, CDSCode, cds, sname, School, NumTstTakr）。
@@ -250,7 +250,7 @@ synonyms = {
 
 ### 2.4 Prompt 中的数据集特定值映射示例
 
-**文件**: `SlideSQL/prompts/schema_retrieval.py`  
+**文件**: `sage_sql/prompts/schema_retrieval.py`  
 **行号**: L49
 
 **问题**: Schema 检索 prompt 的规则中包含了一个 BIRD/California 数据集特定的值映射示例。
@@ -269,7 +269,7 @@ synonyms = {
 
 ### 2.5 Prompt 中的数据集特定值引用
 
-**文件**: `SlideSQL/prompts/sql_writing.py`  
+**文件**: `sage_sql/prompts/sql_writing.py`  
 **行号**: L19
 
 **问题**: SQL 写作 prompt 中引用了 California 学校数据集的 DOC 编码值。
@@ -288,7 +288,7 @@ synonyms = {
 
 ### 2.6 Prompt 中的数据集特定 JOIN 示例
 
-**文件**: `SlideSQL/prompts/query_planning.py`  
+**文件**: `sage_sql/prompts/query_planning.py`  
 **行号**: L35
 
 **问题**: 查询规划 prompt 中的 LEFT JOIN 示例直接引用了 California 学校数据集的场景。
@@ -308,7 +308,7 @@ synonyms = {
 
 ### 2.7 `_fix_count_star` 中主键列名后缀判断
 
-**文件**: `SlideSQL/agents/sql_postprocessor.py`  
+**文件**: `sage_sql/agents/sql_postprocessor.py`  
 **行号**: L82-88
 
 **问题**: `_fix_count_star()` 函数中通过列名后缀 `id` 或 `code` 来判断主键列，这是一种启发式规则，对 California 学校数据集有效（CDSCode, School_id 等），但对其他命名习惯的数据集可能失效。
@@ -336,7 +336,7 @@ if not pk_col:
 
 ### 2.8 `_build_question_pattern_hints` 中的预聚合列检测
 
-**文件**: `SlideSQL/agents/column_disambiguator.py`  
+**文件**: `sage_sql/agents/column_disambiguator.py`  
 **行号**: L237-241
 
 **问题**: 检测预聚合列时，通过列名中是否包含 `avg`、`average`、`scr`、`score`、`rate` 来判断，其中 `scr` 是 California 学校数据集 SAT 分数列的缩写习惯（如 AvgScrMath, AvgScrRead）。
@@ -361,7 +361,7 @@ if any(p in col_lower for p in ["avg", "average", "scr", "score", "rate"]) and c
 **文件**: 多个 agent 文件  
 **行号**: `schema_retriever.py` L17-18, `sql_postprocessor.py` L12-13, `sql_executor.py` L10-11, `ex_evaluator.py` L10-11, `reflection.py` L12-13, `sql_generator.py` L13-14
 
-**问题**: 多个 agent 文件中重复定义了 `BENCHMARK_DEV_DIR`，虽然都支持环境变量 `SLIDESQL_BENCHMARK_DIR` 覆盖，但默认值指向 `benchmark/dev`，且路径计算方式不一致（有的用 `Path`，有的用 `os.path`）。
+**问题**: 多个 agent 文件中重复定义了 `BENCHMARK_DEV_DIR`，虽然都支持环境变量 `SAGE_SQL_BENCHMARK_DIR` 覆盖，但默认值指向 `benchmark/dev`，且路径计算方式不一致（有的用 `Path`，有的用 `os.path`）。
 
 **代码片段**:
 ```python
@@ -371,7 +371,7 @@ BENCHMARK_DEV_DIR = BENCHMARK_DEV_DIR.resolve()
 
 # schema_loader.py L10-13
 BENCHMARK_DEV_DIR = os.getenv(
-    "SLIDESQL_BENCHMARK_DIR",
+    "SAGE_SQL_BENCHMARK_DIR",
     os.path.join(os.path.dirname(__file__), "..", "..", "benchmark", "dev"),
 )
 ```
@@ -384,7 +384,7 @@ BENCHMARK_DEV_DIR = os.getenv(
 
 ### 3.2 `STOPWORDS` 集合（英文专属）
 
-**文件**: `SlideSQL/agents/schema_retriever.py`  
+**文件**: `sage_sql/agents/schema_retriever.py`  
 **行号**: L20-40
 
 **问题**: 停用词集合完全基于英文，对中文/日文/其他语言的问题无效。
@@ -407,7 +407,7 @@ STOPWORDS = {
 
 ### 3.3 `_tokenize` 函数（英文分词）
 
-**文件**: `SlideSQL/agents/schema_retriever.py`  
+**文件**: `sage_sql/agents/schema_retriever.py`  
 **行号**: L43-46
 
 **问题**: 分词函数使用 `[a-z0-9_]+` 正则，只能处理英文和数字，无法处理中文、日文等 CJK 字符。
@@ -441,7 +441,7 @@ def _tokenize(text: str) -> list[str]:
 
 ### 3.5 `_parse_value_description` 中的排除词
 
-**文件**: `SlideSQL/agents/schema_retriever.py` L155, `SlideSQL/agents/schema_loader.py` L175
+**文件**: `sage_sql/agents/schema_retriever.py` L155, `sage_sql/agents/schema_loader.py` L175
 
 **问题**: 解析值描述时硬编码了一组排除词 `"y", "n", "not useful", "unuseful", "same as 1"`，这些是 BIRD 数据集中常见的低质量描述。
 
@@ -461,7 +461,7 @@ if display_val and len(display_val) > 2 and display_val.lower() not in (
 
 ### 3.6 `AGENT_TEMPERATURES` 中的模型名硬编码
 
-**文件**: `SlideSQL/config/settings.py`  
+**文件**: `sage_sql/config/settings.py`  
 **行号**: L18-23
 
 **问题**: 温度配置中的 key 是 agent 步骤名，虽然不是数据集特定的，但如果新增或重命名 agent 步骤，需要同步修改此处。
@@ -486,7 +486,7 @@ AGENT_TEMPERATURES = {
 
 ### 3.7 `LLM_MODEL_CONFIG` 中的模型配置
 
-**文件**: `SlideSQL/config/settings.py`  
+**文件**: `sage_sql/config/settings.py`  
 **行号**: L25-40
 
 **问题**: 硬编码了几个特定模型的上下文长度和 tokenizer 名称，新增模型需要手动添加。

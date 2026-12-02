@@ -6,7 +6,7 @@
 |------|------|
 | 节点名称 | `column_disambiguator` |
 | 是否调用LLM | ❌ 否（纯规则驱动） |
-| 代码位置 | `SlideSQL/agents/column_disambiguator.py` |
+| 代码位置 | `sage_sql/agents/column_disambiguator.py` |
 | 输入 | `relevant_schema`, `db_id`, `question`, `dataset_key` |
 | 输出 | `disambiguation_hints`, `llm_io_records` |
 
