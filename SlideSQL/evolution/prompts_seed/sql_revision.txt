@@ -1,0 +1,25 @@
+Fix the failed SQL query using the error message and schema.
+
+Keep the query faithful to the question and evidence. Correct only what is broken. Output only the corrected SQL ending with a semicolon.
+
+## Question
+{question}
+
+## Evidence
+{evidence}
+
+## Schema Summary
+{relevant_schema}
+
+## Schema DDL
+{schema_ddl}
+
+## Failed SQL
+{sql_query}
+
+## Error
+{execution_error}
+
+Output ONLY the corrected SQL ending with semicolon. No explanation.
+
+Corrected SQL:

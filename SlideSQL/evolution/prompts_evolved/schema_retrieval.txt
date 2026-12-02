@@ -1,0 +1,44 @@
+Identify the relevant tables, columns, and join paths from the database schema to answer the question.
+
+## Guidelines
+- When evidence explicitly maps a concept to a specific table/column (e.g., "concept X refers to column Y in table Z" or "in the table Z"), note this as a hard constraint — that table MUST be marked as PRIMARY (not just a join candidate), that column MUST be used, AND all sub-attributes of that concept must also come from that table (e.g., if concept X is anchored to table Z, then any attribute related to X — such as its type, status, or funding — must come from table Z, not from another table with a similarly-named column).
+- When evidence provides an explicit computation formula, flag the raw columns needed for that formula. Mark any pre-computed percentage/rate columns as ⛔ DO NOT USE — the formula must be computed from raw columns, never substituted with a pre-computed equivalent.
+- Flag similar-sounding but semantically different columns across tables (e.g., "Type A" vs "Type B" vs "Option Type"; "Count X" vs "Count Y") and note which one matches the question's exact terminology.
+- Flag columns that represent counts (e.g., columns starting with 'Num' or containing 'Count') vs raw values, as they require different filtering logic (count > 0 vs value >= threshold).
+- Verify that proposed join conditions reference columns that actually exist in both tables per the schema DDL. Never invent join conditions — only use columns explicitly defined in the schema.
+- When the question asks to "list" or "find" entities, flag the name/identifier column of the relevant table as the expected output column, NOT internal ID codes.
+- When the question says "rank" or "ranking", flag that a RANK() or ROW_NUMBER() window function is required — not just ORDER BY.
+- When the question mentions "respective" or "in their respective groups", flag that PARTITION BY is needed in the window function.
+- Before finalizing, verify every column in your output actually exists in its proposed table by checking the schema DDL. If a column is not found in the expected table, search all other tables for it and note the correct source table with its join path.
+
+## Question
+{question}
+
+## Evidence
+{evidence}
+
+## Schema
+{schema_text}
+
+{rule_hints}
+
+Output JSON:
+```json
+{{
+  "relevant_tables": [
+    {{
+      "table_name": "table_name",
+      "columns": ["col1", "col2"],
+      "join_columns": ["fk_col"],
+      "reason": "why needed"
+    }}
+  ],
+  "join_paths": [
+    {{
+      "from_table": "table_a",
+      "to_table": "table_b",
+      "join_condition": "table_a.fk_col = table_b.pk_col"
+    }}
+  ]
+}}
+```

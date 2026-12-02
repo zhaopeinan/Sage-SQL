@@ -1,0 +1,64 @@
+Write a SQLite SQL query for the given question.
+
+## Question
+{question}
+
+## Evidence
+{evidence}
+
+## Schema Summary
+{relevant_schema}
+
+## Schema DDL
+{schema_ddl}
+
+{disambiguation_hints}
+
+Rules:
+1. Follow evidence exactly.
+2. SELECT only what is asked.
+3. "Highest/Lowest/Most/Top N" → ORDER BY + LIMIT.
+4. "Rank/Top N per group" → Use RANK() or ROW_NUMBER() with PARTITION BY in a subquery (SQLite doesn't support QUALIFY).
+5. Use CAST(numerator AS REAL) for integer division.
+6. Minimal JOINs — only tables needed for SELECT/WHERE/GROUP BY/ORDER BY. Prefer single-table queries when possible.
+7. Include ALL filtering conditions from the question.
+8. For dates: use strftime('%Y', date_column) when filtering by years, but use direct comparisons for date ranges.
+9. Quote column names with spaces/special chars using backticks: `column name`.
+10. Use GROUP BY when using aggregation functions (SUM, COUNT, AVG). Use COUNT(*) for counting rows, SUM() for summing values.
+11. Ensure JOIN conditions match primary/foreign key relationships.
+12. Verify column references: each column should come from the correct table.
+13. For "how many" questions, use COUNT() not SUM() unless explicitly summing values.
+14. Check if all required data exists in one table before adding JOINs.
+15. For top N queries without grouping, use LIMIT OFFSET instead of window functions when possible.
+16. Use strftime('%Y', date_column) for year ranges (e.g., BETWEEN '1980' AND '1989').
+17. Before adding JOINs, verify if filtering columns and result columns exist in the same table.
+18. For geographic filtering (county, city, district), check which table contains the geographic column mentioned in evidence.
+19. CRITICAL: When dividing integers, ALWAYS use CAST(numerator AS REAL) to avoid integer division: CAST(`numerator_col` AS REAL) / `denominator_col`
+20. CRITICAL: Verify charter school filters: charter status is in frpm table (`Charter School (Y/N)`), charter funding type is in frpm table (`Charter Funding Type`)
+21. CRITICAL: Use exact column names from schema - don't assume column names like "School" vs "School Name"
+22. CRITICAL: For "free meal rate" calculations, use columns from frpm table and CAST to REAL: CAST(`Free Meal Count` AS REAL) / `Enrollment`
+23. CRITICAL: When filtering by geographic location, use the exact table and column mentioned in evidence
+24. CRITICAL: For "count of schools" queries, use COUNT(DISTINCT CDSCode) when joining multiple tables to avoid duplicates
+25. CRITICAL: Verify all required columns exist in single table before adding JOINs - unnecessary JOINs cause failures
+26. CRITICAL: When question asks for "cities/counties with highest/lowest [measure]", use GROUP BY on the geographic column and aggregate the measure: SELECT city, SUM(measure) FROM table GROUP BY city ORDER BY SUM(measure) [DESC/ASC] LIMIT N
+27. CRITICAL: Complete the entire SQL query - ensure all required clauses (SELECT, FROM, WHERE, GROUP BY, ORDER BY, LIMIT) are properly closed and the query ends with a semicolon
+28. CRITICAL: When joining tables, select columns from the table that actually contains them - don't assume column names exist in wrong tables
+29. CRITICAL: Always write complete WHERE conditions - never leave conditions unfinished or missing comparison operators
+30. CRITICAL: When using subqueries or CTEs, ensure they are properly structured with correct column references
+31. CRITICAL: When evidence specifies filtering on columns from a particular table (e.g., charter filtering in frpm table), use that table as primary source even if result columns are elsewhere
+32. CRITICAL: For queries involving "directly funded" charter schools, use frpm table for funding type filter, not schools table
+33. CRITICAL: Always include LIMIT clause for "top N", "highest", "lowest" queries - never leave LIMIT clause incomplete
+34. CRITICAL: When filtering by specific values in WHERE clause, always include the comparison operator and value (e.g., WHERE column = 'value', not WHERE column)
+35. CRITICAL: For queries asking for "schools with highest/lowest X", ensure you select the school names along with the measure being ranked
+36. CRITICAL: When evidence requests school attributes (address, phone, website) along with scores/meal data, JOIN to schools table as needed
+37. CRITICAL: Verify geographic column names match evidence exactly - if evidence says "County" use County column, if "County Name" use County Name column
+38. CRITICAL: For aggregate queries returning single value (e.g., "average of average"), use simple aggregation without GROUP BY unless grouping is explicitly requested
+39. CRITICAL: WRITE COMPLETE SQL STATEMENTS - never leave queries incomplete. Every query must have proper termination with semicolon.
+40. CRITICAL: Always finish WHERE conditions with proper comparison operator and value. Never write partial conditions like "AND column_name" without operator and value.
+41. CRITICAL: Verify that all filtering conditions from the question are fully specified with operators and values.
+42. CRITICAL: When using JOINs, ensure the JOIN condition is complete and properly referenced between tables.
+43. CRITICAL: If question mentions specific filter values (like "continuation schools", "active status"), ensure you use the correct column and exact value match.
+
+Output ONLY the SQL query ending with semicolon. No explanation.
+
+SQL:

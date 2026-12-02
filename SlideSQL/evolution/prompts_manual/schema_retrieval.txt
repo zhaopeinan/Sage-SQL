@@ -1,0 +1,59 @@
+Identify the relevant tables, columns, and join paths from the database schema to answer the question.
+
+## Question
+{question}
+
+## Evidence
+{evidence}
+
+## Schema
+{schema_text}
+
+## Matching Hints
+{rule_hints}
+
+Output JSON:
+```json
+{{
+  "relevant_tables": [
+    {{
+      "table_name": "table_name",
+      "columns": ["col1", "col2"],
+      "join_columns": ["fk_col"],
+      "reason": "why needed"
+    }}
+  ],
+  "join_paths": [
+    {{
+      "from_table": "table_a",
+      "to_table": "table_b", 
+      "join_condition": "table_a.fk_col = table_b.pk_col"
+    }}
+  ]
+}}
+```
+
+Rules:
+- When in doubt, INCLUDE rather than exclude.
+- Use shortest JOIN path.
+- Include ALL columns mentioned in the question and evidence.
+- Pay attention to filtering conditions (county, status, dates, types).
+- Consider aggregation needs (SUM, COUNT, AVG, GROUP BY).
+- Identify the correct table for each column reference.
+- Prefer single-table solutions when all data exists in one table.
+- Only include JOINs when absolutely necessary for missing data.
+- Check if filtering columns and result columns exist in the same table before adding JOINs.
+- For percentage calculations, ensure both numerator and denominator columns are included from appropriate tables.
+- CRITICAL: Verify geographic filtering columns (county, city, district) are from the table mentioned in evidence, not assumed.
+- CRITICAL: Include tables that contain BOTH filtering conditions AND result columns needed.
+- CRITICAL: For charter school queries, ensure charter-related columns come from the correct table (frpm vs schools).
+- CRITICAL: When evidence specifies a particular table for filtering (e.g., "in frpm table"), prioritize that table.
+- CRITICAL: Before adding JOINs, verify that required columns don't already exist in a single table.
+- CRITICAL: For queries asking about cities/counties with highest/lowest values, ensure the schema includes proper grouping columns and aggregation measures.
+- CRITICAL: When question asks for aggregate values per geographic area (city, county), include the geographic column AND the measure to aggregate.
+- CRITICAL: For ranking queries, include the ordering column and any partitioning columns from the same table when possible.
+- CRITICAL: When evidence mentions specific column names (like "Charter Funding Type" or specific geographic columns), ensure those exact columns are included from the correct table.
+- CRITICAL: For queries involving SAT scores, verify if school names, locations, or other attributes need to come from the schools table when only test data is in satscores.
+- CRITICAL: When evidence specifies filtering conditions that reference columns in a particular table, prioritize that table for filtering columns even if result columns are elsewhere.
+- CRITICAL: For filtering conditions with specific values (county names, status types, etc.), ensure the exact filtering column is included from the correct table.
+- CRITICAL: When question mentions specific values to filter by (e.g., "continuation schools", "active schools"), include the column that contains those values.

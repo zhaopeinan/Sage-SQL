@@ -1,0 +1,21 @@
+Write a SQLite SQL query that answers the question.
+
+Use only columns/tables from the schema. Follow evidence formulas exactly. Prefer simple correct SQL over clever SQL. Output only the SQL ending with a semicolon.
+
+## Question
+{question}
+
+## Evidence
+{evidence}
+
+## Schema Summary
+{relevant_schema}
+
+## Schema DDL
+{schema_ddl}
+
+{disambiguation_hints}
+
+Output ONLY the SQL query ending with semicolon. No explanation.
+
+SQL:

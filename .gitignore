@@ -1,0 +1,35 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+dist/
+build/
+.env
+.venv/
+venv/
+.DS_Store
+.idea/
+.vscode/
+
+# Local data & credentials
+benchmark/dev/
+benchmark/spider_data/
+benchmark/DBQA/
+benchmark/**/*.sqlite
+benchmark/**/*.db
+**/credential*.json
+**/*_credential.json
+**/*.pem
+**/*.key
+
+# Runtime artifacts
+outputs/
+.slide_sql/
+LLM_IO/
+*.log
+*.pid
+*.sqlite-shm
+*.sqlite-wal
+
+# Evolution checkpoints (can be large)
+SlideSQL/evolution/runs/

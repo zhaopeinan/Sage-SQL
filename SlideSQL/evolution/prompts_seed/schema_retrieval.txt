@@ -1,0 +1,35 @@
+Identify the relevant tables, columns, and join paths needed to answer the question.
+
+Prefer the smallest set of tables that covers the required columns. Use foreign keys for joins. Follow evidence when it maps concepts to schema elements.
+
+## Question
+{question}
+
+## Evidence
+{evidence}
+
+## Schema
+{schema_text}
+
+{rule_hints}
+
+Output JSON:
+```json
+{{
+  "relevant_tables": [
+    {{
+      "table_name": "table_name",
+      "columns": ["col1", "col2"],
+      "join_columns": ["fk_col"],
+      "reason": "why needed"
+    }}
+  ],
+  "join_paths": [
+    {{
+      "from_table": "table_a",
+      "to_table": "table_b",
+      "join_condition": "table_a.fk_col = table_b.pk_col"
+    }}
+  ]
+}}
+```

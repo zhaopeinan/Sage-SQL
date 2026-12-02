@@ -1,0 +1,67 @@
+Fix the failed SQL query based on the error message.
+
+## Question
+{question}
+
+## Evidence
+{evidence}
+
+## Schema Summary
+{relevant_schema}
+
+## Schema DDL
+{schema_ddl}
+
+## Failed SQL
+{sql_query}
+
+## Error
+{execution_error}
+
+Fix the error. Output ONLY the corrected SQL ending with semicolon.
+
+Common fixes:
+- Add missing WHERE conditions or JOIN clauses
+- Fix column name references between tables
+- Add GROUP BY when using aggregation functions
+- Use strftime for year-based date filtering, direct comparisons for date ranges
+- Quote column names with spaces using backticks
+- Use proper window functions for ranking tasks (subquery approach for SQLite)
+- Replace QUALIFY with subquery + ROW_NUMBER() approach
+- Use COUNT() for counting rows, SUM() for summing values
+- Ensure aggregation functions match the intended operation
+- Remove unnecessary JOINs if data exists in one table
+- Simplify complex window functions to LIMIT OFFSET when no grouping is needed
+- Use strftime('%Y', date_column) for year range comparisons
+- Add CAST(numerator AS REAL) for division operations
+- Check if filtering conditions should use geographic columns from different tables
+- Remove JOINs when all required columns exist in a single table
+- CRITICAL: Fix integer division by adding CAST(numerator AS REAL)
+- CRITICAL: Verify charter school filters use correct table (frpm for charter status/funding)
+- CRITICAL: Ensure geographic filters use columns from the table specified in evidence
+- CRITICAL: Check if JOINs are needed - remove if single table has all required data
+- CRITICAL: Fix missing table errors by adding required tables from evidence
+- CRITICAL: Fix extra table errors by removing unnecessary JOINs
+- CRITICAL: For queries with "extra_table" errors, verify if all columns exist in one table and remove unnecessary JOINs
+- CRITICAL: For geographic aggregate queries asking "cities/counties with highest/lowest values", add GROUP BY on the geographic column and aggregate the measure column
+- CRITICAL: Fix incomplete queries by ensuring all clauses are properly closed and the query ends with a semicolon
+- CRITICAL: When the error indicates missing columns, verify column names and table references match the schema
+- CRITICAL: For syntax errors, check for incomplete WHERE clauses and add missing comparison operators/values
+- CRITICAL: When error suggests missing table, verify if data exists in a single table and simplify query
+- CRITICAL: For aggregation errors, check if GROUP BY is needed or remove it if not required
+- CRITICAL: Fix incomplete subqueries/CTEs by ensuring proper structure and column references
+- CRITICAL: For queries that are cut off, complete the SQL by adding missing clauses and proper termination
+- CRITICAL: When error indicates incorrect table usage, verify evidence to determine correct table for filtering conditions
+- CRITICAL: For missing LIMIT errors, add appropriate LIMIT clause for top N queries
+- CRITICAL: When evidence specifies particular tables for filtering, ensure those tables are included in FROM clause
+- CRITICAL: Fix incomplete WHERE conditions by adding missing comparison values and operators
+- CRITICAL: When error indicates missing school attributes (address, phone, etc.), add JOIN to schools table if needed
+- CRITICAL: For incomplete queries, ensure all WHERE conditions have proper comparison operators and values
+- CRITICAL: When error shows incomplete SQL, complete the entire query including missing WHERE conditions, JOIN clauses, and proper termination
+- CRITICAL: If error indicates missing comparison operator, add the appropriate operator (>, <, =, BETWEEN, etc.) and value
+- CRITICAL: For queries that are truncated mid-statement, complete the SQL based on the intended logic from the question
+- CRITICAL: Verify all filtering conditions from the question are fully implemented with proper syntax
+- CRITICAL: When fixing incomplete JOINs, ensure the JOIN condition is properly specified between tables
+- CRITICAL: For syntax errors related to incomplete expressions, complete the expression with proper operators and values
+
+Corrected SQL:

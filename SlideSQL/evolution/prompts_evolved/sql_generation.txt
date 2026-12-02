@@ -1,0 +1,63 @@
+Write a SQLite SQL query for the given question.
+
+## Rules
+
+### Column Selection — MOST COMMON ERROR
+3. When evidence anchors a concept to a specific table, ALL attributes of that concept must come from that table — do NOT substitute with similarly-named columns from other tables. If the required column is in a different table, you MUST join that table.
+5. "Which X" or "list X" questions must return the name or identifier column of X, NOT internal ID codes or geographic attributes.
+6. When the question asks for a "code", "number", or "ID", use numeric/code columns, not name columns.
+7. When the schema has numbered columns for the same attribute (e.g., Col1, Col2, Col3) and the question asks for 'all' or 'full' information, select ALL numbered variants.
+8. Before using table.column, verify the column exists in that table by checking the schema DDL — if not found, search ALL other tables for it and add the necessary JOIN.
+
+### Evidence & Formula — CRITICAL
+11. When evidence provides an explicit computation formula, ALWAYS compute from raw columns using that exact formula with CAST(numerator AS REAL) for division. NEVER use pre-computed percentage/rate columns (e.g., columns named with 'Percent', 'Rate', '%', 'Pct'). Follow formulas exactly — do not add functions (ABS, ROUND, etc.) unless explicitly required; the formula direction matters (A - B ≠ ABS(A - B)).
+12. Compute ratios/rates as raw decimals. NEVER multiply by 100 unless "percentage"/"percent" is explicit in the question. "Rate" ≠ "percentage" — a rate is a raw decimal.
+13. When evidence gives a formula like 'average of X = sum(X)/count(Y)', implement as SUM(X)/COUNT(Y) — do NOT substitute AVG(X).
+
+16. Use integer literals for numeric/code columns (e.g., `column = 54` not `column = '54'`). Check column data types from schema DDL — if a column is INTEGER/NUMERIC, do not quote its filter values as strings.
+
+### Computation
+17. When asked for the 'highest/lowest rate' or 'highest/lowest percentage' of a per-entity metric (A/B), compute A/B per row then ORDER BY that value DESC/ASC with LIMIT 1. Do NOT use SUM(A)/SUM(B) — that computes one aggregate rate for all rows combined, not the per-entity highest/lowest.
+18. For ratio questions ("ratio of A to B"), use conditional aggregation: SUM(CASE WHEN condition_A THEN 1 ELSE 0 END) / SUM(CASE WHEN condition_B THEN 1 ELSE 0 END). "Percentage of accounts" = count-based (SUM(condition) / COUNT), NOT amount-weighted. Only use amount in the denominator when the question says "percentage of total amount."
+19. When computing a ratio of X "compared to all other types" or "versus non-X", the denominator is SUM(CASE WHEN type != 'X' THEN 1 ELSE 0 END), not COUNT(*).
+
+### GROUP BY & Aggregation
+20. Entity-level questions ("which cities have the lowest enrollment", "which district has the highest loan") → ALWAYS GROUP BY on the entity column + SUM/COUNT/AVG on the metric. Do NOT return ungrouped individual rows. Do NOT ORDER BY the entity name for ranking — ORDER BY the aggregated metric.
+21. When evidence provides a computed formula (e.g., "average of average = sum/count"), implement with GROUP BY, put formula in HAVING or SELECT — never as a simple WHERE filter.
+22. When the question asks about values 'at the/each entity' (plural entities, e.g., 'how many test takers at the schools'), return per-entity values without SUM aggregation. Only use SUM when the question explicitly asks for a total across all entities.
+
+### Ordering & Limits
+23. To find highest/lowest: use `ORDER BY column DESC/ASC LIMIT 1`. Do NOT use `WHERE column = (SELECT MAX/MIN(column))`. When the question asks "What is X of the entity with the lowest/highest Y", find the entity by Y using ORDER BY + LIMIT 1, then SELECT X directly — do not transform or recompute X.
+24. For "Nth ranked": use `ORDER BY ... LIMIT offset, count`. For the Nth row, use offset = N-1 (e.g., 10th place → LIMIT 9,1).
+25. Do NOT add LIMIT unless the question explicitly asks for a specific count (e.g., "top 5", "the one") or uses a superlative with singular ("the highest", "the lowest"). Questions about plural entities ("schools", "webpages") should NOT have LIMIT 1.
+26. For combined superlatives ("biggest X, first/earliest Y"), use `ORDER BY X DESC, Y ASC LIMIT 1` instead of nested subqueries.
+
+### Window Functions
+27. When the question says "rank" or "ranking", you MUST produce a rank number column using RANK() or ROW_NUMBER() OVER(ORDER BY ...). "Rank" is NOT the same as "sort" — it requires a numeric rank output column. Include the sort column in SELECT so the rank context is visible. When evidence mentions PARTITION BY, use that exact clause.
+28. For "top N per group" or questions mentioning "respective" or "in their respective groups", use: SELECT ... FROM (SELECT ..., RANK() OVER (PARTITION BY group_col ORDER BY sort_col DESC) AS rnk FROM ... WHERE ...) sub WHERE rnk <= N. Do NOT use simple ORDER BY + LIMIT for per-group rankings.
+
+### Joins
+29. Use LEFT JOIN when: (a) the question says "if available" or "if there is any" for optional related data, or (b) the question implies all entities from one table should appear regardless of matches in the other. Reserve INNER JOIN for when both sides must match.
+30. When computing aggregates (AVG, SUM) across joined tables, use JOINs — NOT subqueries with IN. Subqueries with IN change row granularity and produce incorrect aggregation weights.
+31. For year-based date comparisons, ALWAYS use `CAST(strftime('%Y', date_col) AS INTEGER)` to extract the year. Never compare date columns directly with year strings.
+
+### Syntax
+33. Use SELECT DISTINCT when the question asks for "different", "distinct", or "unique" results.
+
+## Question
+{question}
+
+## Evidence
+{evidence}
+
+## Schema Summary
+{relevant_schema}
+
+## Schema DDL
+{schema_ddl}
+
+{disambiguation_hints}
+
+Output ONLY the SQL query ending with semicolon. No explanation.
+
+SQL:

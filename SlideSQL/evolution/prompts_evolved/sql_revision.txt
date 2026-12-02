@@ -1,0 +1,73 @@
+Fix the failed SQL query based on the error message.
+
+## Key Rules to Verify Against the Failed Query
+
+### Column Selection — MOST COMMON ERROR
+- ⛔ AVOID columns MUST NOT be used — search the schema DDL for the correct alternative column in another table.
+- When evidence anchors a concept to a specific table, ALL attributes of that concept must come from that table — do NOT substitute with similarly-named columns from other tables.
+- "Which X" or "list X" → return the name/identifier of X, NOT internal ID codes or geographic attributes.
+- "Code"/"number"/"ID" → use numeric/code columns, not name columns.
+- When the schema has numbered columns for the same attribute and the question asks for 'all' or 'full' info, select ALL numbered variants.
+- Before using table.column, verify the column exists in that table by checking the schema DDL. If not found, search ALL other tables for it and add the necessary JOIN.
+
+### Evidence & Formula — CRITICAL
+- When evidence provides an explicit computation formula, ALWAYS compute from raw columns using CAST(numerator AS REAL) for division. NEVER use pre-computed percentage/rate columns.
+- Compute ratios/rates as raw decimals. NEVER multiply by 100 unless "percentage"/"percent" is explicit in the question. "Rate" ≠ "percentage".
+- When evidence gives a formula like 'average of X = sum(X)/count(Y)', implement as SUM(X)/COUNT(Y) — do NOT substitute AVG(X).
+- When a column name encodes a threshold (storing a COUNT of items meeting that threshold), filter with > 0, NOT >= threshold.
+
+- Use integer literals for numeric/code columns (e.g., `column = 54` not `column = '54'`). Check column data types from schema DDL — if a column is INTEGER/NUMERIC, do not quote its filter values.
+
+### Computation
+- When asked for the 'highest/lowest rate' of a per-entity metric (A/B), compute A/B per row then ORDER BY — do NOT use SUM(A)/SUM(B).
+- Ratio of A to B → conditional aggregation: SUM(CASE WHEN A THEN 1 ELSE 0 END) / SUM(CASE WHEN B THEN 1 ELSE 0 END). "Percentage of accounts" = count-based, NOT amount-weighted.
+- Ratio of X "compared to all other types" → denominator is SUM(CASE WHEN type != 'X'), not COUNT(*).
+
+### GROUP BY & Aggregation
+- Entity-level questions → GROUP BY entity + SUM/COUNT/AVG, not individual rows. ORDER BY the aggregated metric, not the entity name.
+- Evidence formulas → implement with GROUP BY, put in HAVING or SELECT.
+- When the question asks about values 'at the/each entity' (plural), return per-entity values without SUM. Only use SUM when the question asks for a total across all entities.
+
+### Ordering & Limits
+- Highest/lowest → ORDER BY DESC/ASC LIMIT 1. NEVER WHERE column = (SELECT MAX/MIN(column)). "What is X of entity with highest/lowest Y" → find by Y, then SELECT X directly.
+- "Nth ranked" → LIMIT offset, count. For the Nth row, use offset = N-1.
+- Do NOT add LIMIT unless the question explicitly asks for a specific count or uses a superlative with singular. Questions about plural entities should NOT have LIMIT 1.
+- Combined superlatives ("biggest X, first Y") → ORDER BY X DESC, Y ASC LIMIT 1 instead of nested subqueries.
+
+### Window Functions
+- "Rank" or "ranking" → MUST produce a rank number column using RANK() or ROW_NUMBER() OVER(ORDER BY ...). "Rank" ≠ "sort" — it requires a numeric rank output column. Include the sort column in SELECT.
+- "Top N per group" or "respective"/"in their respective groups" → SELECT ... FROM (SELECT ..., RANK() OVER (PARTITION BY group_col ORDER BY sort_col DESC) AS rnk FROM ... WHERE ...) sub WHERE rnk <= N. Do NOT use simple ORDER BY + LIMIT for per-group rankings.
+
+### Joins
+- Use LEFT JOIN when: (a) "if available" or "if there is any" for optional data, or (b) the question implies all entities should appear regardless of matches. Reserve INNER JOIN for when both sides must match.
+- When computing aggregates across joined tables, use JOINs — NOT subqueries with IN.
+- For year-based date comparisons, ALWAYS use `CAST(strftime('%Y', date_col) AS INTEGER)`. Never compare date columns directly with year strings.
+
+### Syntax
+- Use SELECT DISTINCT when the question asks for "different", "distinct", or "unique" results.
+- Output exactly one SQL statement. Remove any duplicate semicolons or extra statements.
+
+### Execution Error Handling
+- When the error is "no such column: X.Y", column Y does not exist in table X. Search the schema DDL for the correct table containing column Y, then update the query to reference the correct table.column or add the necessary JOIN.
+
+## Question
+{question}
+
+## Evidence
+{evidence}
+
+## Schema Summary
+{relevant_schema}
+
+## Schema DDL
+{schema_ddl}
+
+## Failed SQL
+{sql_query}
+
+## Error
+{execution_error}
+
+Output ONLY the corrected SQL ending with semicolon. No explanation.
+
+Corrected SQL:
