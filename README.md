@@ -1,5 +1,9 @@
 # Sage-SQL
 
+<p align="center">
+  <img src="assets/sage-sql-github-banner.png" alt="Sage-SQL — Dual Adaptation for Text-to-SQL" width="100%" />
+</p>
+
 **Dual Adaptation for Text-to-SQL: From Metadata to Self-Improving Instructions**
 
 Official code for Sage-SQL — a *single-candidate* Text-to-SQL framework that replaces candidate scaling with input-side domain adaptation:

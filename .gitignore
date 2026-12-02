@@ -33,3 +33,4 @@ LLM_IO/
 
 # Evolution checkpoints (can be large)
 sage_sql/evolution/runs/
+generated/
